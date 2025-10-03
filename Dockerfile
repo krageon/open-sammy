@@ -73,13 +73,14 @@ RUN a2enmod rewrite ; \
   mv /var/www/html /var/www/public
 
 RUN mkdir -p /var/log/cron /var/www && chown -R www-data:www-data /var/log/cron /var/www
+RUN mkdir -p /etc/sammy-setup
 
 COPY --from=composer:latest /usr/bin/composer /usr/local/bin/composer
 
+COPY docker-build/maybe-setup-definitely-start-apache /usr/local/bin/
 COPY docker-build/start-apache /usr/local/bin/
 WORKDIR /var/www
-CMD ["start-apache"]
-
+CMD ["maybe-setup-definitely-start-apache"]
 
 COPY --chown=www-data:www-data . /var/www
 COPY --chown=www-data:www-data --from=js-build /build/public/shared/dependency /var/www/public/shared/dependency

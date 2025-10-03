@@ -15,8 +15,10 @@ services:
     ports :
       - 8000:80
     depends_on:
-      - db
-      - redis
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
   db:
     image: mariadb:latest
     restart: unless-stopped
@@ -27,6 +29,11 @@ services:
       - MARIADB_USER=sammy
       - MARIADB_PASSWORD=sammy
       - MARIADB_ROOT_PASSWORD=example
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
   redis:
     image: redis
     restart: unless-stopped
@@ -35,7 +42,11 @@ services:
       - net.core.somaxconn=65535
     volumes:
       - redis_data:/data
-
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 volumes:
   app_data:
   mariadb_data:
